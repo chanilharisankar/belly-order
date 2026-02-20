@@ -16,6 +16,14 @@ class MenuItemCreate(BaseModel):
     available: bool = True
 
 
+class MenuItemUpdate(BaseModel):
+    name: str
+    category: MenuCategory
+    price: float = Field(gt=0)
+    description: str
+    available: bool
+
+
 class MenuItemResponse(BaseModel):
     id: str
     name: str
