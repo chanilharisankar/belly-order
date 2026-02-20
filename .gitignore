@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+
+# Environment files
+.env
+.env.local
+.env.test
+.env.production
+
+# Build outputs
+.next/
+out/
+dist/
+build/
+*.egg-info/
+
+# Test & coverage
+.coverage
+htmlcov/
+.pytest_cache/
+coverage/
+.nyc_output/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Docker
+mongo_data/
+
+# Logs
+*.log
+npm-debug.log*
