@@ -40,3 +40,9 @@ mongo_data/
 # Logs
 *.log
 npm-debug.log*
+
+# Claude session logs
+.claude/conversations/
+
+# Git worktrees
+.worktrees/
