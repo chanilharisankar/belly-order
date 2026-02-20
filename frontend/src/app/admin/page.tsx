@@ -1,8 +1,7 @@
-export default function AdminPage() {
-  return (
-    <div>
-      <h1 className="text-2xl font-bold text-gray-900">Admin</h1>
-      <p className="mt-2 text-gray-500">Stats and order history will appear here.</p>
-    </div>
-  );
+import { getAllMenu } from "@/services/menu";
+import MenuAdminPanel from "@/components/MenuAdminPanel";
+
+export default async function AdminPage() {
+  const items = await getAllMenu();
+  return <MenuAdminPanel items={items} />;
 }

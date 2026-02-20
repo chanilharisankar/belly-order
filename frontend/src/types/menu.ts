@@ -16,3 +16,11 @@ export interface MenuItem {
   description: string;
   available: boolean;
 }
+
+export interface MenuItemFormData {
+  name: string;
+  category: MenuCategory;
+  price: number;
+  description: string;
+  available: boolean;
+}
