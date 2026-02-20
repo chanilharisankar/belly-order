@@ -1,4 +1,17 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(.venv/bin/pip install:*)",
+      "Bash(/opt/homebrew/opt/python@3.13/bin/python3.13:*)",
+      "Bash(npm install:*)",
+      "Bash(npx jest:*)",
+      "Bash(node -e:*)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "postgres"
+  ],
   "enabledPlugins": {
     "superpowers@claude-plugins-official": true
   }
