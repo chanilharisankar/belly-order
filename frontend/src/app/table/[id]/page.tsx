@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { getMenu } from "@/services/menu";
 import MenuPanel from "@/components/MenuPanel";
 
