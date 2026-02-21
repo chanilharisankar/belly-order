@@ -7,7 +7,10 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import init_db
 from app.models.menu import MenuItem
+from app.models.order import Order
 from app.api.menu import router as menu_router
+from app.api.tables import router as tables_router
+from app.api.orders import router as orders_router
 
 load_dotenv()
 
@@ -15,7 +18,7 @@ load_dotenv()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     uri = os.getenv("MONGODB_URI", "mongodb://localhost:27017/happybellycafe")
-    await init_db(uri, [MenuItem])
+    await init_db(uri, [MenuItem, Order])
     yield
 
 
@@ -30,6 +33,8 @@ app.add_middleware(
 )
 
 app.include_router(menu_router, prefix="/api/menu")
+app.include_router(tables_router, prefix="/api/tables")
+app.include_router(orders_router, prefix="/api/orders")
 
 
 @app.get("/api/health")
