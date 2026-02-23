@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { MenuItem, MenuCategory } from "@/types/menu";
 import { Order } from "@/types/order";
-import { createOrder, addItems, OrderItemRequest } from "@/services/orders";
+import { createOrder, addItems, updateItemQuantity, OrderItemRequest } from "@/services/orders";
 import MenuItemCard from "./MenuItemCard";
 import OrderSummary from "./OrderSummary";
 
@@ -44,6 +44,58 @@ export default function TableOrderView({ tableNum, menuItems, initialOrder }: Pr
       }
       return [...prev, { menu_item_id: item.id, name: item.name, price: item.price, quantity: 1 }];
     });
+  }
+
+  function incrementPending(menuItemId: string) {
+    setPending((prev) =>
+      prev.map((p) =>
+        p.menu_item_id === menuItemId ? { ...p, quantity: p.quantity + 1 } : p
+      )
+    );
+  }
+
+  function decrementPending(menuItemId: string) {
+    setPending((prev) => {
+      const item = prev.find((p) => p.menu_item_id === menuItemId);
+      if (!item) return prev;
+      if (item.quantity <= 1) return prev.filter((p) => p.menu_item_id !== menuItemId);
+      return prev.map((p) =>
+        p.menu_item_id === menuItemId ? { ...p, quantity: p.quantity - 1 } : p
+      );
+    });
+  }
+
+  async function incrementItem(menuItemId: string) {
+    if (!order) return;
+    const item = order.items.find((i) => i.menu_item_id === menuItemId);
+    if (!item) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const updated = await updateItemQuantity(order.id, menuItemId, item.quantity + 1);
+      setOrder(updated);
+    } catch {
+      setError("Failed to update quantity. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function decrementItem(menuItemId: string) {
+    if (!order) return;
+    const item = order.items.find((i) => i.menu_item_id === menuItemId);
+    if (!item) return;
+    const newQty = item.quantity - 1;
+    setSaving(true);
+    setError(null);
+    try {
+      const updated = await updateItemQuantity(order.id, menuItemId, newQty);
+      setOrder(updated);
+    } catch {
+      setError("Failed to update quantity. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function handleAddToOrder() {
@@ -114,6 +166,10 @@ export default function TableOrderView({ tableNum, menuItems, initialOrder }: Pr
           pendingItems={pending}
           onAddToOrder={handleAddToOrder}
           saving={saving}
+          onPendingIncrement={incrementPending}
+          onPendingDecrement={decrementPending}
+          onItemIncrement={incrementItem}
+          onItemDecrement={decrementItem}
         />
       </div>
     </div>

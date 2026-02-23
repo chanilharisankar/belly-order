@@ -3,7 +3,7 @@ from bson import ObjectId
 
 from app.models.menu import MenuItem
 from app.models.order import Order, OrderItem
-from app.schemas.order import AddItemsRequest, CreateOrderRequest, OrderResponse
+from app.schemas.order import AddItemsRequest, CreateOrderRequest, OrderResponse, UpdateItemQuantityRequest
 
 router = APIRouter()
 
@@ -49,6 +49,30 @@ async def add_items(order_id: str, body: AddItemsRequest):
         else:
             order.items.append(new_item)
 
+    await order.save()
+    return _to_response(order)
+
+
+@router.put("/{order_id}/items/{menu_item_id}", response_model=OrderResponse)
+async def update_item_quantity(order_id: str, menu_item_id: str, body: UpdateItemQuantityRequest):
+    order = await Order.get(order_id)
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    item = next((i for i in order.items if i.menu_item_id == menu_item_id), None)
+    if not item:
+        raise HTTPException(status_code=404, detail="Item not in order")
+
+    if body.quantity == 0:
+        order.items = [i for i in order.items if i.menu_item_id != menu_item_id]
+        if len(order.items) == 0:
+            await order.delete()
+            from fastapi.responses import Response
+            return Response(status_code=204)
+        await order.save()
+        return _to_response(order)
+
+    item.quantity = body.quantity
     await order.save()
     return _to_response(order)
 

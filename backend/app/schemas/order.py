@@ -1,9 +1,13 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class OrderItemRequest(BaseModel):
     menu_item_id: str
     quantity: int
+
+
+class UpdateItemQuantityRequest(BaseModel):
+    quantity: int = Field(ge=0)
 
 
 class CreateOrderRequest(BaseModel):

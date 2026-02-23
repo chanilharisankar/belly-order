@@ -23,12 +23,13 @@ describe("OrderSummary", () => {
 
   it("renders existing order items", () => {
     render(<OrderSummary order={MOCK_ORDER} pendingItems={[]} onAddToOrder={jest.fn()} saving={false} />);
-    expect(screen.getByText(/Veg Momos × 2/)).toBeInTheDocument();
+    expect(screen.getByText("Veg Momos")).toBeInTheDocument();
+    expect(screen.getByLabelText(/increase veg momos quantity/i)).toBeInTheDocument();
   });
 
   it("renders pending items alongside existing", () => {
     render(<OrderSummary order={MOCK_ORDER} pendingItems={PENDING} onAddToOrder={jest.fn()} saving={false} />);
-    expect(screen.getByText(/Chicken Soup × 1/)).toBeInTheDocument();
+    expect(screen.getByText("Chicken Soup")).toBeInTheDocument();
   });
 
   it("shows correct total", () => {
@@ -57,5 +58,57 @@ describe("OrderSummary", () => {
   it("shows saving state", () => {
     render(<OrderSummary order={null} pendingItems={PENDING} onAddToOrder={jest.fn()} saving={true} />);
     expect(screen.getByRole("button", { name: /saving/i })).toBeDisabled();
+  });
+
+  it("renders +/- buttons for existing items", () => {
+    render(<OrderSummary order={MOCK_ORDER} pendingItems={[]} onAddToOrder={jest.fn()} saving={false} />);
+    expect(screen.getByLabelText(/decrease veg momos quantity/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/increase veg momos quantity/i)).toBeInTheDocument();
+  });
+
+  it("renders +/- buttons for pending items", () => {
+    render(<OrderSummary order={null} pendingItems={PENDING} onAddToOrder={jest.fn()} saving={false} />);
+    expect(screen.getByLabelText(/decrease pending chicken soup quantity/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/increase pending chicken soup quantity/i)).toBeInTheDocument();
+  });
+
+  it("calls onItemIncrement when + clicked on existing item", async () => {
+    const user = userEvent.setup();
+    const onItemIncrement = jest.fn();
+    render(
+      <OrderSummary order={MOCK_ORDER} pendingItems={[]} onAddToOrder={jest.fn()} saving={false} onItemIncrement={onItemIncrement} />
+    );
+    await user.click(screen.getByLabelText(/increase veg momos quantity/i));
+    expect(onItemIncrement).toHaveBeenCalledWith("1");
+  });
+
+  it("calls onItemDecrement when - clicked on existing item", async () => {
+    const user = userEvent.setup();
+    const onItemDecrement = jest.fn();
+    render(
+      <OrderSummary order={MOCK_ORDER} pendingItems={[]} onAddToOrder={jest.fn()} saving={false} onItemDecrement={onItemDecrement} />
+    );
+    await user.click(screen.getByLabelText(/decrease veg momos quantity/i));
+    expect(onItemDecrement).toHaveBeenCalledWith("1");
+  });
+
+  it("calls onPendingIncrement when + clicked on pending item", async () => {
+    const user = userEvent.setup();
+    const onPendingIncrement = jest.fn();
+    render(
+      <OrderSummary order={null} pendingItems={PENDING} onAddToOrder={jest.fn()} saving={false} onPendingIncrement={onPendingIncrement} />
+    );
+    await user.click(screen.getByLabelText(/increase pending chicken soup quantity/i));
+    expect(onPendingIncrement).toHaveBeenCalledWith("2");
+  });
+
+  it("calls onPendingDecrement when - clicked on pending item", async () => {
+    const user = userEvent.setup();
+    const onPendingDecrement = jest.fn();
+    render(
+      <OrderSummary order={null} pendingItems={PENDING} onAddToOrder={jest.fn()} saving={false} onPendingDecrement={onPendingDecrement} />
+    );
+    await user.click(screen.getByLabelText(/decrease pending chicken soup quantity/i));
+    expect(onPendingDecrement).toHaveBeenCalledWith("2");
   });
 });

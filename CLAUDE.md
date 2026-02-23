@@ -128,6 +128,12 @@ GET    /api/admin/history?date=YYYY-MM-DD&page=1&limit=20
 
 ---
 
+## Workflow
+
+- **Each feature implementation must use a git worktree** — create a feature branch (e.g., `feat/m4-staff-order-update`) in a worktree so changes are isolated and reviewable as a distinct unit of work. Commit all work on that branch before merging.
+
+---
+
 ## Key Conventions
 
 ### Backend

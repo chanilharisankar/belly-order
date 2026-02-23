@@ -1,4 +1,4 @@
-import { getTables, getTableOrder, createOrder, addItems } from "@/services/orders";
+import { getTables, getTableOrder, createOrder, addItems, updateItemQuantity } from "@/services/orders";
 import { TableStatus, Order } from "@/types/order";
 
 const MOCK_TABLES: TableStatus[] = [
@@ -87,5 +87,34 @@ describe("addItems", () => {
   it("throws on 404", async () => {
     mockFetch(null, false, 404);
     await expect(addItems("bad-id", [])).rejects.toThrow("API error 404");
+  });
+});
+
+describe("updateItemQuantity", () => {
+  it("returns updated order on 200", async () => {
+    const updated = { ...MOCK_ORDER, items: [{ ...MOCK_ORDER.items[0], quantity: 5 }] };
+    mockFetch(updated);
+    const order = await updateItemQuantity("abc", "1", 5);
+    expect(order).not.toBeNull();
+    expect(order!.items[0].quantity).toBe(5);
+    const call = (global.fetch as jest.Mock).mock.calls[0];
+    expect(call[0]).toBe("/api/orders/abc/items/1");
+    expect(call[1].method).toBe("PUT");
+    expect(JSON.parse(call[1].body)).toEqual({ quantity: 5 });
+  });
+
+  it("returns null on 204 (order deleted)", async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 204,
+      statusText: "No Content",
+    } as Response);
+    const result = await updateItemQuantity("abc", "1", 0);
+    expect(result).toBeNull();
+  });
+
+  it("throws on error response", async () => {
+    mockFetch(null, false, 404);
+    await expect(updateItemQuantity("abc", "bad", 1)).rejects.toThrow("API error 404");
   });
 });

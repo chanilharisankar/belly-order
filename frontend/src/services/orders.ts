@@ -29,3 +29,19 @@ export async function addItems(orderId: string, items: OrderItemRequest[]): Prom
     body: JSON.stringify({ items }),
   });
 }
+
+export async function updateItemQuantity(
+  orderId: string,
+  menuItemId: string,
+  quantity: number
+): Promise<Order | null> {
+  const base = typeof window === "undefined" ? (process.env.BACKEND_URL ?? "http://backend:8000") : "";
+  const res = await fetch(`${base}/api/orders/${orderId}/items/${menuItemId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ quantity }),
+  });
+  if (res.status === 204) return null;
+  if (!res.ok) throw new Error(`API error ${res.status}: ${res.statusText}`);
+  return res.json() as Promise<Order>;
+}
