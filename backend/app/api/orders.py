@@ -18,8 +18,8 @@ def _to_response(order: Order) -> OrderResponse:
             for i in order.items
         ],
         total=order.compute_total(),
-        created_at=order.created_at.isoformat(),
-        checked_out_at=order.checked_out_at.isoformat() if order.checked_out_at else None,
+        created_at=order.created_at.isoformat() + ("" if order.created_at.tzinfo else "+00:00"),
+        checked_out_at=order.checked_out_at.isoformat() + ("" if order.checked_out_at.tzinfo else "+00:00") if order.checked_out_at else None,
     )
 
 

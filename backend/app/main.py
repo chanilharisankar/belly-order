@@ -11,6 +11,7 @@ from app.models.order import Order
 from app.api.menu import router as menu_router
 from app.api.tables import router as tables_router
 from app.api.orders import router as orders_router
+from app.api.kitchen import router as kitchen_router
 
 load_dotenv()
 
@@ -35,6 +36,7 @@ app.add_middleware(
 app.include_router(menu_router, prefix="/api/menu")
 app.include_router(tables_router, prefix="/api/tables")
 app.include_router(orders_router, prefix="/api/orders")
+app.include_router(kitchen_router, prefix="/api/kitchen")
 
 
 @app.get("/api/health")

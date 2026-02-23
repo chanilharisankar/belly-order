@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from beanie import Document
 from pydantic import BaseModel
@@ -24,7 +24,7 @@ class Order(Document):
 
     def __init__(self, **data):
         if "created_at" not in data or data["created_at"] is None:
-            data["created_at"] = datetime.utcnow()
+            data["created_at"] = datetime.now(timezone.utc)
         super().__init__(**data)
 
     def compute_total(self) -> float:
