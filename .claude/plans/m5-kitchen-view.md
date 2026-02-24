@@ -29,7 +29,7 @@
   - Elapsed time (e.g. "5 min ago")
 - [ ] Implement `frontend/src/app/kitchen/page.tsx`:
   - Renders KitchenOrderCard for each active order
-  - Auto-polls `getKitchenOrders()` every 10 seconds
+  - Auto-polls `getKitchenOrders()` every 20 seconds
   - Read-only — no action buttons
   - Shows empty state when no active orders
 
