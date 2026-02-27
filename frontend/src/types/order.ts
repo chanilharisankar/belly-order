@@ -8,7 +8,7 @@ export interface OrderItem {
 export interface Order {
   id: string;
   table_number: number;
-  status: "active" | "checked_out";
+  status: "active" | "ready" | "checked_out";
   items: OrderItem[];
   total: number;
   created_at: string;
@@ -17,7 +17,7 @@ export interface Order {
 
 export interface TableStatus {
   table_number: number;
-  status: "free" | "active";
+  status: "free" | "active" | "ready";
   order_id: string | null;
   item_count: number | null;
   total: number | null;

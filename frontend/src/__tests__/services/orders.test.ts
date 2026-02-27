@@ -1,4 +1,4 @@
-import { getTables, getTableOrder, createOrder, addItems, updateItemQuantity } from "@/services/orders";
+import { getTables, getTableOrder, createOrder, addItems, checkoutOrder, updateItemQuantity } from "@/services/orders";
 import { TableStatus, Order } from "@/types/order";
 
 const MOCK_TABLES: TableStatus[] = [
@@ -87,6 +87,23 @@ describe("addItems", () => {
   it("throws on 404", async () => {
     mockFetch(null, false, 404);
     await expect(addItems("bad-id", [])).rejects.toThrow("API error 404");
+  });
+});
+
+describe("checkoutOrder", () => {
+  it("calls correct endpoint with POST", async () => {
+    const checkedOut = { ...MOCK_ORDER, status: "checked_out", checked_out_at: "2024-01-01T01:00:00" };
+    mockFetch(checkedOut);
+    const result = await checkoutOrder("abc");
+    expect(result.status).toBe("checked_out");
+    const call = (global.fetch as jest.Mock).mock.calls[0];
+    expect(call[0]).toBe("/api/orders/abc/checkout");
+    expect(call[1].method).toBe("POST");
+  });
+
+  it("throws on 409 already checked out", async () => {
+    mockFetch(null, false, 409);
+    await expect(checkoutOrder("abc")).rejects.toThrow("API error 409");
   });
 });
 

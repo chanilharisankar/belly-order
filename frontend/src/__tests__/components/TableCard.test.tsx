@@ -44,4 +44,19 @@ describe("TableCard", () => {
     await user.click(screen.getByRole("button"));
     expect(onClick).toHaveBeenCalledWith(3);
   });
+
+  it("shows Ready badge and green styling for ready table", () => {
+    const readyTable: TableStatus = {
+      table_number: 5,
+      status: "ready",
+      order_id: "def",
+      item_count: 3,
+      total: 250,
+    };
+    const { container } = render(<TableCard table={readyTable} onClick={jest.fn()} />);
+    expect(screen.getByText("Ready")).toBeInTheDocument();
+    expect(screen.getByText(/3 items/)).toBeInTheDocument();
+    expect(screen.getByText(/₹250/)).toBeInTheDocument();
+    expect(container.firstChild).toHaveClass("bg-green-600");
+  });
 });

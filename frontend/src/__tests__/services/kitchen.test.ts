@@ -1,4 +1,4 @@
-import { getKitchenOrders } from "@/services/kitchen";
+import { getKitchenOrders, markOrderReady } from "@/services/kitchen";
 import { Order } from "@/types/order";
 
 const MOCK_ORDERS: Order[] = [
@@ -51,5 +51,22 @@ describe("getKitchenOrders", () => {
   it("throws on error response", async () => {
     mockFetch(null, false, 500);
     await expect(getKitchenOrders()).rejects.toThrow("API error 500");
+  });
+});
+
+describe("markOrderReady", () => {
+  it("calls correct endpoint with POST", async () => {
+    const readyOrder = { ...MOCK_ORDERS[0], status: "ready" };
+    mockFetch(readyOrder);
+    const result = await markOrderReady("order1");
+    expect(result.status).toBe("ready");
+    const call = (global.fetch as jest.Mock).mock.calls[0];
+    expect(call[0]).toBe("/api/orders/order1/ready");
+    expect(call[1].method).toBe("POST");
+  });
+
+  it("throws on error response", async () => {
+    mockFetch(null, false, 409);
+    await expect(markOrderReady("order1")).rejects.toThrow("API error 409");
   });
 });

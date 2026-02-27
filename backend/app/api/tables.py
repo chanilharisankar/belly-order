@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException
+from beanie.operators import In
 
 from app.models.order import Order
 from app.schemas.order import OrderResponse, TableStatus
@@ -10,7 +11,7 @@ TABLE_NUMBERS = list(range(1, 11))
 
 @router.get("", response_model=list[TableStatus])
 async def get_tables():
-    active_orders = await Order.find(Order.status == "active").to_list()
+    active_orders = await Order.find(In(Order.status, ["active", "ready"])).to_list()
     active_by_table = {o.table_number: o for o in active_orders}
 
     result = []
@@ -19,7 +20,7 @@ async def get_tables():
         if order:
             result.append(TableStatus(
                 table_number=num,
-                status="active",
+                status=order.status,
                 order_id=str(order.id),
                 item_count=sum(i.quantity for i in order.items),
                 total=order.compute_total(),
@@ -31,7 +32,7 @@ async def get_tables():
 
 @router.get("/{num}/order", response_model=OrderResponse)
 async def get_table_order(num: int):
-    order = await Order.find_one(Order.table_number == num, Order.status == "active")
+    order = await Order.find_one(Order.table_number == num, In(Order.status, ["active", "ready"]))
     if not order:
         raise HTTPException(status_code=404, detail="No active order for this table")
     return _to_response(order)

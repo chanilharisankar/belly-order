@@ -2,17 +2,29 @@
 
 import { useEffect, useState } from "react";
 import { Order } from "@/types/order";
-import { getKitchenOrders } from "@/services/kitchen";
+import { getKitchenOrders, markOrderReady } from "@/services/kitchen";
 import KitchenOrderCard from "@/components/KitchenOrderCard";
 
 export default function KitchenPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [markingReadyId, setMarkingReadyId] = useState<string | null>(null);
+
+  async function fetchOrders() {
+    try {
+      const data = await getKitchenOrders();
+      setOrders(data);
+    } catch {
+      // silently retry on next poll
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
     let active = true;
 
-    async function fetchOrders() {
+    async function poll() {
       try {
         const data = await getKitchenOrders();
         if (active) setOrders(data);
@@ -23,14 +35,26 @@ export default function KitchenPage() {
       }
     }
 
-    fetchOrders();
-    const interval = setInterval(fetchOrders, 10000);
+    poll();
+    const interval = setInterval(poll, 10000);
 
     return () => {
       active = false;
       clearInterval(interval);
     };
   }, []);
+
+  async function handleMarkReady(orderId: string) {
+    setMarkingReadyId(orderId);
+    try {
+      await markOrderReady(orderId);
+      await fetchOrders();
+    } catch {
+      // ignore — will refresh on next poll
+    } finally {
+      setMarkingReadyId(null);
+    }
+  }
 
   if (loading) {
     return (
@@ -49,7 +73,12 @@ export default function KitchenPage() {
       ) : (
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {orders.map((order) => (
-            <KitchenOrderCard key={order.id} order={order} />
+            <KitchenOrderCard
+              key={order.id}
+              order={order}
+              onMarkReady={handleMarkReady}
+              markingReady={markingReadyId === order.id}
+            />
           ))}
         </div>
       )}

@@ -37,7 +37,7 @@ class OrderResponse(BaseModel):
 
 class TableStatus(BaseModel):
     table_number: int
-    status: str  # "free" | "active"
+    status: str  # "free" | "active" | "ready"
     order_id: str | None = None
     item_count: int | None = None
     total: float | None = None

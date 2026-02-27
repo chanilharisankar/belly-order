@@ -30,6 +30,12 @@ export async function addItems(orderId: string, items: OrderItemRequest[]): Prom
   });
 }
 
+export async function checkoutOrder(orderId: string): Promise<Order> {
+  return apiFetch<Order>(`/api/orders/${orderId}/checkout`, {
+    method: "POST",
+  });
+}
+
 export async function updateItemQuantity(
   orderId: string,
   menuItemId: string,

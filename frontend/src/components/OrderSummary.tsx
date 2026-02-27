@@ -11,6 +11,8 @@ interface Props {
   onPendingDecrement?: (menuItemId: string) => void;
   onItemIncrement?: (menuItemId: string) => void;
   onItemDecrement?: (menuItemId: string) => void;
+  onCheckout?: () => void;
+  checkingOut?: boolean;
 }
 
 export default function OrderSummary({
@@ -22,6 +24,8 @@ export default function OrderSummary({
   onPendingDecrement,
   onItemIncrement,
   onItemDecrement,
+  onCheckout,
+  checkingOut,
 }: Props) {
   const existingItems: OrderItem[] = order?.items ?? [];
   const total = order
@@ -105,6 +109,16 @@ export default function OrderSummary({
       >
         {saving ? "Saving…" : "Add to Order"}
       </button>
+
+      {onCheckout && order && pendingItems.length === 0 && (
+        <button
+          onClick={onCheckout}
+          disabled={checkingOut}
+          className="w-full py-2 px-4 bg-green-600 text-white text-sm font-medium rounded-md hover:bg-green-700 disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          {checkingOut ? "Checking out…" : "Checkout"}
+        </button>
+      )}
     </div>
   );
 }

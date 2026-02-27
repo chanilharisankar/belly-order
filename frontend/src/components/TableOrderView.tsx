@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { MenuItem, MenuCategory } from "@/types/menu";
 import { Order } from "@/types/order";
-import { createOrder, addItems, updateItemQuantity, OrderItemRequest } from "@/services/orders";
+import { createOrder, addItems, updateItemQuantity, checkoutOrder, OrderItemRequest } from "@/services/orders";
 import MenuItemCard from "./MenuItemCard";
 import OrderSummary from "./OrderSummary";
 
@@ -30,6 +30,7 @@ export default function TableOrderView({ tableNum, menuItems, initialOrder }: Pr
   const [order, setOrder] = useState<Order | null>(initialOrder);
   const [pending, setPending] = useState<PendingItem[]>([]);
   const [saving, setSaving] = useState(false);
+  const [checkingOut, setCheckingOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const filtered = menuItems.filter((item) => item.category === activeCategory);
@@ -119,6 +120,21 @@ export default function TableOrderView({ tableNum, menuItems, initialOrder }: Pr
     }
   }
 
+  async function handleCheckout() {
+    if (!order) return;
+    setCheckingOut(true);
+    setError(null);
+    try {
+      await checkoutOrder(order.id);
+      setOrder(null);
+      setPending([]);
+    } catch {
+      setError("Failed to checkout. Please try again.");
+    } finally {
+      setCheckingOut(false);
+    }
+  }
+
   return (
     <div className="flex flex-col lg:flex-row gap-6">
       {/* Menu panel */}
@@ -170,6 +186,8 @@ export default function TableOrderView({ tableNum, menuItems, initialOrder }: Pr
           onPendingDecrement={decrementPending}
           onItemIncrement={incrementItem}
           onItemDecrement={decrementItem}
+          onCheckout={handleCheckout}
+          checkingOut={checkingOut}
         />
       </div>
     </div>

@@ -8,9 +8,10 @@ jest.mock("@/services/orders", () => ({
   createOrder: jest.fn(),
   addItems: jest.fn(),
   updateItemQuantity: jest.fn(),
+  checkoutOrder: jest.fn(),
 }));
 
-import { createOrder, addItems, updateItemQuantity } from "@/services/orders";
+import { createOrder, addItems, updateItemQuantity, checkoutOrder } from "@/services/orders";
 
 const MENU_ITEMS: MenuItem[] = [
   { id: "1", name: "Veg Momos", category: "momos", price: 80, description: "Steamed dumplings", available: true },
@@ -206,5 +207,33 @@ describe("TableOrderView", () => {
     await waitFor(() => expect(createOrder).toHaveBeenCalled());
     // After order created, "Add to Order" button should be disabled (pending cleared)
     expect(screen.getByRole("button", { name: /add to order/i })).toBeDisabled();
+  });
+
+  it("shows Checkout button when order exists and no pending items", () => {
+    render(<TableOrderView tableNum={3} menuItems={MENU_ITEMS} initialOrder={MOCK_ORDER} />);
+    expect(screen.getByRole("button", { name: /checkout/i })).toBeInTheDocument();
+  });
+
+  it("calls checkoutOrder and clears order on success", async () => {
+    const user = userEvent.setup();
+    const checkedOut = { ...MOCK_ORDER, status: "checked_out" as const };
+    (checkoutOrder as jest.Mock).mockResolvedValue(checkedOut);
+
+    render(<TableOrderView tableNum={3} menuItems={MENU_ITEMS} initialOrder={MOCK_ORDER} />);
+    await user.click(screen.getByRole("button", { name: /checkout/i }));
+
+    await waitFor(() => expect(checkoutOrder).toHaveBeenCalledWith("ord1"));
+    // After checkout, order should be cleared — shows empty message
+    expect(screen.getByText(/no items yet/i)).toBeInTheDocument();
+  });
+
+  it("shows error when checkout fails", async () => {
+    const user = userEvent.setup();
+    (checkoutOrder as jest.Mock).mockRejectedValue(new Error("fail"));
+
+    render(<TableOrderView tableNum={3} menuItems={MENU_ITEMS} initialOrder={MOCK_ORDER} />);
+    await user.click(screen.getByRole("button", { name: /checkout/i }));
+
+    await waitFor(() => expect(screen.getByText(/failed to checkout/i)).toBeInTheDocument());
   });
 });

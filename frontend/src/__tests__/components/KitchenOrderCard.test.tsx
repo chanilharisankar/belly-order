@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import KitchenOrderCard from "@/components/KitchenOrderCard";
 import { Order } from "@/types/order";
 
@@ -56,5 +57,41 @@ describe("KitchenOrderCard", () => {
     const order = { ...mockOrder, created_at: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString() };
     render(<KitchenOrderCard order={order} />);
     expect(screen.getByText("3 hours ago")).toBeInTheDocument();
+  });
+
+  it("renders Mark Ready button for active orders", () => {
+    render(<KitchenOrderCard order={mockOrder} onMarkReady={jest.fn()} />);
+    expect(screen.getByRole("button", { name: /mark ready/i })).toBeInTheDocument();
+  });
+
+  it("calls onMarkReady with order id when clicked", async () => {
+    const user = userEvent.setup();
+    const onMarkReady = jest.fn();
+    render(<KitchenOrderCard order={mockOrder} onMarkReady={onMarkReady} />);
+    await user.click(screen.getByRole("button", { name: /mark ready/i }));
+    expect(onMarkReady).toHaveBeenCalledWith("order1");
+  });
+
+  it("shows Ready badge for ready orders", () => {
+    const readyOrder = { ...mockOrder, status: "ready" as const };
+    render(<KitchenOrderCard order={readyOrder} onMarkReady={jest.fn()} />);
+    expect(screen.getByText("Ready")).toBeInTheDocument();
+  });
+
+  it("does not show Mark Ready button for ready orders", () => {
+    const readyOrder = { ...mockOrder, status: "ready" as const };
+    render(<KitchenOrderCard order={readyOrder} onMarkReady={jest.fn()} />);
+    expect(screen.queryByRole("button", { name: /mark ready/i })).not.toBeInTheDocument();
+  });
+
+  it("shows green background for ready orders", () => {
+    const readyOrder = { ...mockOrder, status: "ready" as const };
+    const { container } = render(<KitchenOrderCard order={readyOrder} />);
+    expect(container.firstChild).toHaveClass("bg-green-50");
+  });
+
+  it("disables Mark Ready button when markingReady is true", () => {
+    render(<KitchenOrderCard order={mockOrder} onMarkReady={jest.fn()} markingReady={true} />);
+    expect(screen.getByRole("button", { name: /marking/i })).toBeDisabled();
   });
 });

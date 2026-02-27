@@ -1,4 +1,5 @@
 from fastapi import APIRouter
+from beanie.operators import In
 
 from app.models.order import Order
 from app.schemas.order import OrderResponse
@@ -24,5 +25,5 @@ def _to_response(order: Order) -> OrderResponse:
 @router.get("", response_model=list[OrderResponse])
 async def get_kitchen_orders():
     """Return all active orders sorted oldest-first."""
-    orders = await Order.find(Order.status == "active").sort("+created_at").to_list()
+    orders = await Order.find(In(Order.status, ["active", "ready"])).sort("+created_at").to_list()
     return [_to_response(order) for order in orders]

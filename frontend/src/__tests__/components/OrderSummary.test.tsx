@@ -111,4 +111,49 @@ describe("OrderSummary", () => {
     await user.click(screen.getByLabelText(/decrease pending chicken soup quantity/i));
     expect(onPendingDecrement).toHaveBeenCalledWith("2");
   });
+
+  it("shows Checkout button when order exists and no pending items", () => {
+    render(
+      <OrderSummary order={MOCK_ORDER} pendingItems={[]} onAddToOrder={jest.fn()} saving={false} onCheckout={jest.fn()} />
+    );
+    expect(screen.getByRole("button", { name: /checkout/i })).toBeInTheDocument();
+  });
+
+  it("hides Checkout button when pending items exist", () => {
+    render(
+      <OrderSummary order={MOCK_ORDER} pendingItems={PENDING} onAddToOrder={jest.fn()} saving={false} onCheckout={jest.fn()} />
+    );
+    expect(screen.queryByRole("button", { name: /checkout/i })).not.toBeInTheDocument();
+  });
+
+  it("hides Checkout button when no onCheckout prop", () => {
+    render(
+      <OrderSummary order={MOCK_ORDER} pendingItems={[]} onAddToOrder={jest.fn()} saving={false} />
+    );
+    expect(screen.queryByRole("button", { name: /checkout/i })).not.toBeInTheDocument();
+  });
+
+  it("hides Checkout button when no order", () => {
+    render(
+      <OrderSummary order={null} pendingItems={[]} onAddToOrder={jest.fn()} saving={false} onCheckout={jest.fn()} />
+    );
+    expect(screen.queryByRole("button", { name: /checkout/i })).not.toBeInTheDocument();
+  });
+
+  it("calls onCheckout when Checkout button is clicked", async () => {
+    const user = userEvent.setup();
+    const onCheckout = jest.fn();
+    render(
+      <OrderSummary order={MOCK_ORDER} pendingItems={[]} onAddToOrder={jest.fn()} saving={false} onCheckout={onCheckout} />
+    );
+    await user.click(screen.getByRole("button", { name: /checkout/i }));
+    expect(onCheckout).toHaveBeenCalled();
+  });
+
+  it("disables Checkout button when checkingOut is true", () => {
+    render(
+      <OrderSummary order={MOCK_ORDER} pendingItems={[]} onAddToOrder={jest.fn()} saving={false} onCheckout={jest.fn()} checkingOut={true} />
+    );
+    expect(screen.getByRole("button", { name: /checking out/i })).toBeDisabled();
+  });
 });

@@ -1,4 +1,7 @@
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, HTTPException
+from beanie.operators import In
 from bson import ObjectId
 
 from app.models.menu import MenuItem
@@ -25,7 +28,7 @@ def _to_response(order: Order) -> OrderResponse:
 
 @router.post("/tables/{num}/order", response_model=OrderResponse, status_code=201)
 async def create_order(num: int, body: CreateOrderRequest):
-    existing = await Order.find_one(Order.table_number == num, Order.status == "active")
+    existing = await Order.find_one(Order.table_number == num, In(Order.status, ["active", "ready"]))
     if existing:
         raise HTTPException(status_code=409, detail="Table already has an active order")
 
@@ -73,6 +76,34 @@ async def update_item_quantity(order_id: str, menu_item_id: str, body: UpdateIte
         return _to_response(order)
 
     item.quantity = body.quantity
+    await order.save()
+    return _to_response(order)
+
+
+@router.post("/{order_id}/ready", response_model=OrderResponse)
+async def mark_order_ready(order_id: str):
+    order = await Order.get(order_id)
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    if order.status != "active":
+        raise HTTPException(status_code=409, detail=f"Order is {order.status}, not active")
+
+    order.status = "ready"
+    await order.save()
+    return _to_response(order)
+
+
+@router.post("/{order_id}/checkout", response_model=OrderResponse)
+async def checkout_order(order_id: str):
+    order = await Order.get(order_id)
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    if order.status == "checked_out":
+        raise HTTPException(status_code=409, detail="Order is already checked out")
+
+    order.status = "checked_out"
+    order.total = order.compute_total()
+    order.checked_out_at = datetime.now(timezone.utc)
     await order.save()
     return _to_response(order)
 

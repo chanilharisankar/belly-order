@@ -13,7 +13,7 @@ class OrderItem(BaseModel):
 
 class Order(Document):
     table_number: int
-    status: str = "active"  # "active" | "checked_out"
+    status: str = "active"  # "active" | "ready" | "checked_out"
     items: list[OrderItem] = []
     total: float = 0.0
     created_at: datetime = None
