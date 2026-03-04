@@ -5,7 +5,8 @@
       "Bash(/opt/homebrew/opt/python@3.13/bin/python3.13:*)",
       "Bash(npm install:*)",
       "Bash(npx jest:*)",
-      "Bash(node -e:*)"
+      "Bash(node -e:*)",
+      "Bash(.venv/bin/pytest:*)"
     ]
   },
   "enableAllProjectMcpServers": true,

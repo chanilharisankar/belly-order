@@ -143,6 +143,7 @@ GET    /api/admin/history?date=YYYY-MM-DD&page=1&limit=20
 - 409 when creating an order on a table that already has an active order
 - Use `mongomock-motor` for all backend tests (no real DB needed)
 - Test fixtures live in `tests/conftest.py`; use `pytest-asyncio` for async tests
+- Use api-designer agent while designing and writing backend apis
 
 ### Frontend
 - Services layer (`src/services/`) handles all fetch calls — components never call fetch directly
